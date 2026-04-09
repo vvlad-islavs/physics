@@ -1,9 +1,32 @@
+import 'dart:async';
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
 import 'package:physics/core/core.dart';
 
 void main() {
-  runApp(const PhysicsApp());
+  final log = AppLogger.instance;
+
+  runZonedGuarded(
+    () {
+      WidgetsFlutterBinding.ensureInitialized();
+
+      FlutterError.onError = (details) {
+        log.e(details.exceptionAsString(), error: details.exception, stackTrace: details.stack);
+      };
+
+      PlatformDispatcher.instance.onError = (error, stack) {
+        log.e('Uncaught platform error', error: error, stackTrace: stack);
+        return true;
+      };
+
+      runApp(const PhysicsApp());
+    },
+    (error, stackTrace) {
+      log.e('Uncaught zoned error', error: error, stackTrace: stackTrace);
+    },
+  );
 }
 
 class PhysicsApp extends StatelessWidget {
@@ -16,9 +39,7 @@ class PhysicsApp extends StatelessWidget {
       title: 'Ball Jump',
       theme: AppTheme.light(),
       debugShowCheckedModeBanner: false,
-      routerConfig: appRouter.config(
-        navigatorObservers: () => [RouteLogObserver()],
-      ),
+      routerConfig: appRouter.config(navigatorObservers: () => [RouteLogObserver()]),
     );
   }
 }

@@ -1,16 +1,43 @@
-# physics
+## Ball Jump (Flutter)
 
-A new Flutter project.
+Мини-игра в стиле Doodle Jump: мяч прыгает по платформам, управление по горизонтали — наклоном устройства. Падение на нижний край экрана = поражение. Есть счёт и рекорд (SharedPreferences).
 
-## Getting Started
+### Игровая логика
 
-This project is a starting point for a Flutter application.
+- **Прыжок**: тап по экрану работает **только когда мяч стоит на платформе** (чтобы нельзя было “спамить” в воздухе).
+- **Горизонтальное управление**: акселерометр (`sensors_plus`), отклик сделан максимально резким.
+- **Платформы**: движутся вниз и “пинг-понгом” слева направо. Респавн платформ сделан так, чтобы расстояние между ближайшими было достижимо по высоте прыжка.
+- **Счёт**: растёт по мере “продвижения вверх” (как пройденная дистанция).
 
-A few resources to get you started if this is your first Flutter project:
+### Экраны (5)
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+- `StartPage`: меню (Играть / Настройки / Как играть / Об игре / Выйти)
+- `GamePage`: игровая сцена
+- `SettingsPage`: цвета шарика/платформ и скорость платформ вниз + рекорд
+- `HowToPlayPage`
+- `AboutPage`
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+### Архитектура и структура
+
+- **Папки**: `lib/core`, `lib/features`
+- **Barrel exports**: почти всегда достаточно `import 'package:physics/core/core.dart';` и `import 'package:physics/features/features.dart';`
+- **ViewModel**: `ChangeNotifier` (`GameViewModel`) — связь UI ↔ логика.
+- **Физика**: отдельный движок `GamePhysicsEngine` + конфиг `GameConfig`.
+
+Полезные места:
+- **Дефолтные настройки (цвета/скорость)**: `lib/core/models/game_settings.dart`
+- **Дефолтные параметры физики**: `lib/features/game/physics/game_config.dart`
+- **Логи**: `AppLogger` + `RouteLogObserver` (логируются переходы роутера и важные события игры)
+
+### Запуск
+
+```bash
+flutter pub get
+flutter run
+```
+
+## Генерации (ObjectBox/AutoRoute)
+
+```bash
+dart run build_runner build --delete-conflicting-outputs
+```

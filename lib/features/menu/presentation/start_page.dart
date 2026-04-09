@@ -82,7 +82,10 @@ class _StartPageState extends State<StartPage> {
                             SizedBox(
                               width: double.infinity,
                               child: FilledButton(
-                                onPressed: () => context.router.push(const GameRoute()),
+                                onPressed: () async {
+                                  await context.router.push(const GameRoute());
+                                  await _load();
+                                },
                                 style: FilledButton.styleFrom(
                                   backgroundColor: scheme.primary,
                                   padding: const EdgeInsets.symmetric(vertical: 14),
